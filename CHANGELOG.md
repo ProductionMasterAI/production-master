@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- **Cursor 3.11 (+2026-11-06 / desktop 3.32.10):** desktop CLI **3.31.15 → 3.32.10** (download API 2026-11-29); `cli_changelog_date` **2026-11-17 → 2026-11-19**. Feature pin **3.11** / **2026-11-06**. Document IDE + Agents Window notes through **3.31** and CLI 2026-11-19 (keyring, update checksums, rules YAML comments). No adapter / MCP registration change. Cursor-only.
+
 
 ### Fixed
 

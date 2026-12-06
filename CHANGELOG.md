@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- **Cursor 3.11 (+2026-11-06 / desktop 3.33.23):** desktop CLI **3.32.10 → 3.33.23** (download API 2026-12-06). Feature pin **3.11** / **2026-11-06**; CLI changelog still **2026-11-19**. Document **3.33** Agents Window chat-import skip-on-timeout (IDE notes still through **3.31**) and Cloud Agent week-of-2026-11-09 controls (per-env MCP allowlists, Always create PRs, `network-info`, Slack MCP sign-in). No adapter / MCP registration change. Cursor-only.
+
 
 ### Fixed
 

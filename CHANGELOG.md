@@ -62,6 +62,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **CI: a pin cannot move without the CHANGELOG describing it.**
+  `scripts/check-version-pin-docs.mjs` (already run by the `ci` workflow) now also
+  requires a bullet under `## [Unreleased]` (or the newest released section) that
+  names "Claude Code" and the exact version in `.claude-code-version`, and one that
+  names "Cursor" and the exact `desktop_cli` build in `.cursor-version`. A later
+  pin-only commit on a PR whose entry still names the earlier version now fails.
+  Tests in `tests/check-version-pin-docs.test.ts`. CI only; nothing shipped changes.
 - **`plugin.json` declares `engines.claude-code` (Claude Code 2.1.323).**
   Claude Code 2.1.323 added `engines["claude-code"]` to the plugin manifest
   schema: a plugin outside its stated range is not installed, updated, or

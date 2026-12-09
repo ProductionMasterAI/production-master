@@ -4,7 +4,7 @@ The editor and agent platforms this client is validated against.
 
 | Platform | Validated against | Latest known |
 |---|---|---|
-| Claude Code | pending | 2.1.327 |
+| Claude Code | pending | 2.1.332 |
 | Cursor | pending | 3.11 (+ changelog 2026-11-06) |
 | Codex | pending | 0.169.1 |
 | OpenCode | pending | pending |
@@ -89,6 +89,95 @@ stdio server intentionally continues to advertise its older supported MCP
 protocol; changing only the protocol string would be unsafe. A future SDK-backed
 upgrade should adopt the newer protocol when paginated discovery, multi-round
 requests, and non-blocking startup can be implemented and tested together.
+
+**Claude Code notes (2.1.327 → 2.1.332).** `.claude-code-version` advances to
+**2.1.332**, covering 2.1.328 through 2.1.332. Registration, sandboxing
+configuration shape, and command-argument handling are unchanged.
+
+- **Adopted: documented the one-sided MCP background-task fix for servers
+  that set headers (2.1.330).** 2.1.330 lets a backgrounded session keep
+  following a running MCP task after you move it behind — "but not if its
+  server uses stdio or sets headers." This plugin's one `mcpServers` entry
+  is `type: "http"` with a templated `headers.Authorization`, so it does
+  not get the improved tracking: an investigation started with
+  `/production-master:investigate` and then backgrounded can still show as
+  stopped even though it is still running on the hosted service. Documented
+  as a known limitation in
+  [`docs/user/troubleshooting.md`](../../docs/user/troubleshooting.md)
+  under "Claude Code: the plugin's access token," where users already look
+  for this server's connection behavior. No manifest change fixes this —
+  the `Authorization` header is required by the hosted service, not
+  optional.
+- **Adopted: documented the new `/mcp` "Server message" row for remote HTTP
+  MCP servers (2.1.329).** `/mcp` now shows a "Server message" row with the
+  JSON-RPC error text a remote HTTP MCP server sends back when it refuses
+  the connection. For this plugin's `production-master` server, that
+  surfaces the hosted service's own wording for an expired or revoked
+  token directly in `/mcp`, instead of only Claude Code's generic
+  "unauthorized." Added a pointer to this in
+  [`docs/user/troubleshooting.md`](../../docs/user/troubleshooting.md)'s
+  auth-error entry.
+- **Reviewed, flag for future action: managed `extraKnownMarketplaces`
+  auto-update defaulting to on, effective on or after November 30, 2026
+  (2.1.331).** This repo is its own marketplace
+  ([`.claude-plugin/marketplace.json`](../../.claude-plugin/marketplace.json));
+  an organization that adds it via managed settings'
+  `extraKnownMarketplaces` will start auto-updating by default once that
+  change ships, unless the admin sets `"autoUpdate": false` on the entry.
+  This is an admin-side managed-settings choice, not something this repo's
+  manifest controls — no action here, but worth surfacing if a team that
+  pins this marketplace by commit for review purposes is ever identified.
+- **Version-check note:** this run's installed `claude` CLI reports `claude
+  --version` → `2.1.332 (Claude Code)`, matching the newest entry published
+  on the official changelog.
+- **Reviewed, not applicable: `optionalDependencies` for plugin manifests
+  (2.1.331).**
+  [`plugin/.claude-plugin/plugin.json`](../../plugin/.claude-plugin/plugin.json)
+  declares no `dependencies` of any kind for Claude Code to mark optional —
+  this plugin's one MCP server is declared inline, not installed as a
+  dependency.
+- **Reviewed, not applicable: skills from MCP servers shown as
+  `server:skill` in the `/` menu, and a new `PreSkillShellCommand` hook
+  event (2.1.332).** This plugin defines no skills of its own and no hooks
+  — [constraint #4](../../.claude/rules/constraints.md) and the
+  `LOCAL_CODE_HOOK` guard in
+  [`check-plugin-folder.mjs`](../../scripts/check-plugin-folder.mjs). Its
+  one MCP server is a remote `http` endpoint, not a source Claude Code
+  would list skills from here. Confirmed against `claude plugin validate
+  plugin/.claude-plugin/plugin.json`'s own "Provides" listing, which shows
+  only the one `mcpServers` entry and four prompt-only commands.
+- **Reviewed, not applicable: fixes scoped to local, stdio, WebSocket, or
+  SSE MCP servers (2.1.328–2.1.332), and to Claude Code's own `claude mcp
+  login`/OAuth device-code MCP sign-in (2.1.329–2.1.330).** This plugin's
+  one server is a remote `http` endpoint authenticated with a static
+  bearer token templated from `userConfig.api_token`, not Claude Code's own
+  OAuth MCP login flow, and it is registered inline in `plugin.json`, not
+  run as a local or stdio process.
+- **Reviewed, not applicable: self-hosted-runner-specific fixes and
+  additions across 2.1.328–2.1.330.** [Constraint
+  #5](../../.claude/rules/constraints.md) keeps this repo on GitHub-hosted
+  `ubuntu-latest` runners only; none of this plugin's own CI or docs
+  reference the self-hosted runner.
+- **Reviewed, benefits automatically / no action: HTTP MCP servers
+  reconnecting by themselves after a slow or stalled reconnect (2.1.329);
+  Claude being told when a connected server's tools fail to load instead
+  of assuming it has none (2.1.329); the "JSON schema is invalid" failure
+  fixed for sessions with many MCP tools (2.1.330); `/mcp` now listing
+  plugin-registered servers under "Plugin MCPs" rather than alongside
+  built-ins (2.1.330); a server's `/mcp` page staying open with the
+  failure cause in view on Reconnect (2.1.330); and freezes/runaway memory
+  fixed for long permission-rule and hook-output checks (2.1.331).** All
+  six describe the client-side MCP connection and permission-rule
+  machinery this plugin relies on (one `http` server, a sizeable
+  [`.claude/settings.json`](../../.claude/settings.json) allow/deny list)
+  without needing any manifest, settings, or docs change beyond the two
+  items adopted above — upgrading Claude Code is the only action.
+- This repo's own `claude plugin validate .` and `claude plugin validate
+  plugin/.claude-plugin/plugin.json` were re-run on the installed 2.1.332
+  CLI: both still pass with no findings. `npm run check:plugin` stays
+  clean (8 files, no directory findings). `npm run build`, `npm test` (460
+  passed, 1 pre-existing skip), and `npm run lint` all ran clean on this
+  pass.
 
 **Claude Code notes (2.1.322 → 2.1.327).** `.claude-code-version` advances to
 **2.1.327**, covering 2.1.323, 2.1.325, 2.1.326, and 2.1.327 (2.1.324 was

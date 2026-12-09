@@ -28,6 +28,18 @@
  *      targets (version, changelog-covered-through date, desktop CLI
  *      build) against the same pins.
  *
+ *   3. CHANGELOG.md must describe the pinned version. The pin files move
+ *      with no question asked of the CHANGELOG, so a pin-only commit (a later
+ *      bump pushed onto a PR whose CHANGELOG entry still names the earlier
+ *      version) went green. Now: the pinned
+ *      Claude Code version (`.claude-code-version` line 1) and the pinned
+ *      Cursor desktop build (`.cursor-version` `desktop_cli`) must each
+ *      appear, as a whole version token, inside a CHANGELOG bullet that also
+ *      names the product ("Claude Code" / "Cursor"), within `## [Unreleased]`
+ *      or the newest released section (the latter so a release cut doesn't
+ *      turn the next unrelated PR red). Prefix collisions (2.1.33 vs 2.1.332)
+ *      and a version that only appears in an older release do not count.
+ *
  * FAILING TO RUN IS A FAILURE ---------------------------------------------
  * A check that cannot ask its question must say so loudly, never return a
  * pass: a missing file, an unparseable pin, an absent table/paragraph, or a
@@ -241,6 +253,76 @@ function checkNarrativeParagraph(doc, pins) {
   }
 }
 
+// --------------------------------------------------------------------------
+// CHANGELOG.md — the pinned version must be described by an entry
+// --------------------------------------------------------------------------
+const CHANGELOG_REL = 'CHANGELOG.md';
+
+/** Bullets of `## [Unreleased]` and of the newest released `## [x.y.z]` section. */
+function recentChangelogBullets(text) {
+  const lines = text.split('\n');
+  const bullets = [];
+  let sectionsSeen = 0;
+  let inScope = false;
+  let inBullet = false;
+  for (const ln of lines) {
+    if (/^##\s+\[/.test(ln)) {
+      sectionsSeen += 1;
+      inScope = sectionsSeen <= 2; // [Unreleased] (if first) + the next section
+      inBullet = false;
+      continue;
+    }
+    if (!inScope) continue;
+    if (/^#{1,3}\s/.test(ln)) {
+      inBullet = false;
+    } else if (/^[-*]\s/.test(ln)) {
+      bullets.push(ln);
+      inBullet = true;
+    } else if (inBullet) {
+      bullets[bullets.length - 1] += ` ${ln.trim()}`;
+    }
+  }
+  const firstHeading = lines.find((l) => /^##\s+\[/.test(l)) ?? '';
+  return { bullets, firstSectionIsUnreleased: /^##\s+\[Unreleased\]/i.test(firstHeading) };
+}
+
+function escapeRegExp(s) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function checkChangelog(pins) {
+  const text = readText(CHANGELOG_REL, 'CHANGELOG.md');
+  if (text === null) return;
+  const { bullets, firstSectionIsUnreleased } = recentChangelogBullets(text);
+  if (!firstSectionIsUnreleased) {
+    fail('STRUCTURE', `${CHANGELOG_REL}: the first \`## [...]\` section is not \`## [Unreleased]\` — the check cannot run.`);
+    return;
+  }
+  // [pin file, field, product name a describing bullet must also contain, product regex]
+  const wanted = [
+    ['.claude-code-version', '__version__', 'Claude Code', /Claude Code/i],
+    ['.cursor-version', 'desktop_cli', 'Cursor', /Cursor/i],
+  ];
+  for (const [pin, field, product, productRe] of wanted) {
+    if (!(pin in pins)) continue; // pin file itself failed to parse — already reported
+    const version = pins[pin][field];
+    if (version === undefined) {
+      fail('STRUCTURE', `${pin} holds no \`${fieldLabel(field)}\` field — cannot require a CHANGELOG entry for it.`);
+      continue;
+    }
+    // Whole-token match: not glued to more digits/dots (2.1.33 must not match 2.1.332).
+    const tokenRe = new RegExp(`(?<![\\d.])${escapeRegExp(version)}(?![\\d]|\\.\\d)`);
+    if (!bullets.some((b) => tokenRe.test(b) && productRe.test(b))) {
+      fail(
+        'CHANGELOG',
+        `${pin} pins ${product} ${fieldLabel(field)} ${JSON.stringify(version)}, but no bullet under ` +
+          `\`## [Unreleased]\` (or the newest released section) of ${CHANGELOG_REL} mentions both ` +
+          `"${product}" and ${version}. A pin moved without its CHANGELOG entry — add or update the entry.`,
+      );
+    }
+  }
+}
+
 function main() {
   const pins = {};
   for (const pinName of Object.keys(PINS)) {
@@ -253,12 +335,13 @@ function main() {
     checkPlatformTable(doc, pins);
     checkNarrativeParagraph(doc, pins);
   }
+  checkChangelog(pins);
 
   if (problems.length > 0) {
-    console.log('Version-pin docs contradict the pin files they describe:\n');
+    console.log('Version-pin docs / CHANGELOG contradict the pin files they describe:\n');
     for (const p of problems) console.log(`  ${p}`);
     console.log(
-      '\nThe root pin files are the fact; the doc is the claim. Fix whichever is wrong — and ' +
+      '\nThe root pin files are the fact; the doc and CHANGELOG are the claim. Fix whichever is wrong — and ' +
         "check that a value wasn't written onto the WRONG pin's line, which is the failure " +
         'this guard exists for.',
     );
@@ -266,7 +349,7 @@ function main() {
     return;
   }
 
-  console.log(`Version pins agree with their docs (${Object.keys(pins).sort().join(', ')}).`);
+  console.log(`Version pins agree with their docs and CHANGELOG (${Object.keys(pins).sort().join(', ')}).`);
 }
 
 main();

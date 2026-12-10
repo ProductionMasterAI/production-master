@@ -263,6 +263,16 @@ The access token is missing, expired or revoked. Run `/production-master:setup`:
 > own wording for an expired or revoked token — rather than only Claude
 > Code's generic "unauthorized." Check that row first on an auth failure.
 
+### I don't see the Production Master skill in `/`
+
+The hosted service serves a skill through the MCP Skills extension; it is not part
+of the plugin files. It needs Claude Code 2.1.332 or later on a supported surface,
+and appears as `plugin_production-master_production-master:<skill>`. On Team and
+Enterprise plans an administrator must first turn MCP skills on (managed setting
+`disableDirectMcpSkills`). The tools and the plugin's commands work either way.
+See [Skills served by the hosted service](platform-support.md#skills-served-by-the-hosted-service-mcp-skills-extension)
+for the full list of supported surfaces and requirements.
+
 ### An in-progress investigation shows as stopped after backgrounding the session
 
 Claude Code 2.1.330 lets a backgrounded session keep following a running MCP

@@ -62,6 +62,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Docs: skills served by the hosted service (Claude Code 2.1.332+).** The hosted
+  service now publishes a skill over its existing MCP endpoint through the MCP
+  Skills extension. In Claude Code 2.1.332 or later it appears in the `/` menu as
+  `plugin_production-master_production-master:<skill>` (or `<server>:<skill>` for a
+  directly added server). `docs/user/platform-support.md` now covers the naming,
+  the supported and unsupported surfaces and plans, the managed
+  `disableDirectMcpSkills` setting, and what you see on hosts without the extension.
+  The plugin ships no skill files and `plugin.json` is unchanged; the earlier
+  "reviewed, not applicable" note for 2.1.332 is replaced.
 - **CI: a pin cannot move without the CHANGELOG describing it.**
   `scripts/check-version-pin-docs.mjs` (already run by the `ci` workflow) now also
   requires a bullet under `## [Unreleased]` (or the newest released section) that

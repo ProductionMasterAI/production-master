@@ -20,6 +20,77 @@ because running the adapter end-to-end against a released host is a separate axi
 that no target has cleared yet. 
 
 
+## Skills served by the hosted service (MCP Skills extension)
+
+The hosted Production Master service can publish a **skill** alongside its tools
+through the MCP [Skills extension](https://modelcontextprotocol.io/extensions/skills/overview).
+The first one is `triage-investigation`: it walks an investigation's status and
+report and proposes the next decision. The plugin ships **no skill files** — the
+skill is delivered over the same `production-master` MCP connection the plugin
+already makes, so it updates with the hosted service rather than with a plugin
+release. The plugin's four slash commands (`setup`, `investigate`, `connect`,
+`update`) are unchanged and stay local.
+
+**Claude Code 2.1.332 or later.** MCP skills are in public beta. The Claude Code
+docs set the floor at 2.1.331; 2.1.332 is the release that adds them to the `/`
+menu, and on 2.1.331 a server's `/mcp` page can show a **Protocol** row with no
+**View skills** option, so treat 2.1.332 as the minimum. Type `/` (or run
+`/skills` in the terminal or VS Code) to find the skill, then ask Claude to use
+it or type its name as a command. The name depends on how the server was added:
+
+| How the server is connected | Skill name in `/` |
+|---|---|
+| This plugin (plugin-provided server `production-master`) | `plugin_production-master_production-master:triage-investigation` |
+| The same endpoint added directly, e.g. as `production-master` | `production-master:triage-investigation` |
+
+A plugin-provided server's skills are prefixed `plugin_<plugin>_<server>:<skill>`;
+a directly added server's are `<server>:<skill>`, where `<server>` is the name you
+gave it. Spaces and punctuation other than `-` in a server name become `_`.
+
+**Where it appears.** Per the Claude Code docs, MCP skills work in an interactive
+terminal (including JetBrains IDEs) and in local sessions started in the Desktop
+app's Code tab; the VS Code extension is rolling out. They need Claude Opus 4.8,
+Sonnet 5, Haiku 5.5 or later, a direct connection to Anthropic, and feature flag
+fetching on (a **Features** row in `/status` naming a variable such as
+`DISABLE_TELEMETRY` means it is off).
+
+**Where it does not appear.** Cloud sessions, `claude -p`, `claude remote-control`
+server mode, GitHub Actions and the Agent SDK; servers configured in the Desktop
+app itself (connectors, Desktop extensions, `claude_desktop_config.json`);
+cloud-provider, custom `ANTHROPIC_BASE_URL`, `apiKeyHelper` and
+`ANTHROPIC_AUTH_TOKEN` connections; and organizations under HIPAA or zero data
+retention settings. API-key and Console logins are still rolling out. On a
+Claude Code older than 2.1.332 (this plugin itself needs only 2.1.83) the skill
+is simply absent from `/`. In every one of these cases the skill is an
+addition, not a dependency: the Production Master tools and the plugin's commands
+work exactly as before.
+
+**Team and Enterprise plans.** With `/login` on those plans, MCP skills are off
+until an administrator turns them on. For servers other than claude.ai
+connectors — which includes this plugin's server — that is the managed setting
+`disableDirectMcpSkills`: set it to `false` to allow these skills, or to `true` to
+keep them off on devices where people can also sign in with a personal plan or
+API key. It is a managed-settings key. See the Claude Code
+[settings reference](https://code.claude.com/docs/en/settings-reference#disabledirectmcpskills).
+
+**Approval.** In Manual or `acceptEdits` permission mode, Claude Code asks before
+loading an MCP skill; **Allow this version** lasts until the hosted service
+changes the skill's files. In auto mode, the default, there is no prompt.
+
+**Needs MCP revision 2026-07-28.** Claude Code negotiates it with the hosted
+service automatically. If the server's `/mcp` page has no **Protocol** row, the
+connection is not on that revision and you get the tools only.
+
+**Cursor, Codex and OpenCode.** This repo has not validated Skills over MCP on
+these hosts (consistent with `Validated against: pending` above). A host that
+does not implement the extension sees exactly the tools it saw before.
+
+Sources (checked 2026-12-10): Claude Code docs, [Use skills from MCP servers](https://code.claude.com/docs/en/mcp#use-skills-from-mcp-servers);
+[`disableDirectMcpSkills`](https://code.claude.com/docs/en/settings-reference#disabledirectmcpskills);
+the [Claude Code changelog](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md) entry for 2.1.332.
+
+## Host release notes
+
 **Voice Chat with Agents (2026-11-06).** Realtime two-way voice with agents (IDE / Agents Window / web / iOS); separate from dictation (Cmd+Shift+Space). Optional for operator steer of local adapter sessions — no MCP registration change ([changelog](https://cursor.com/changelog)).
 
 **Build Live Apps (2026-11-05).** Cloud Agents can publish Cursor-hosted live apps. Orthogonal to this thin-client plugin; do not move product console hosting off the canonical Vercel projects ([changelog](https://cursor.com/changelog)).
@@ -136,16 +207,20 @@ configuration shape, and command-argument handling are unchanged.
   declares no `dependencies` of any kind for Claude Code to mark optional —
   this plugin's one MCP server is declared inline, not installed as a
   dependency.
-- **Reviewed, not applicable: skills from MCP servers shown as
-  `server:skill` in the `/` menu, and a new `PreSkillShellCommand` hook
-  event (2.1.332).** This plugin defines no skills of its own and no hooks
-  — [constraint #4](../../.claude/rules/constraints.md) and the
-  `LOCAL_CODE_HOOK` guard in
-  [`check-plugin-folder.mjs`](../../scripts/check-plugin-folder.mjs). Its
-  one MCP server is a remote `http` endpoint, not a source Claude Code
-  would list skills from here. Confirmed against `claude plugin validate
-  plugin/.claude-plugin/plugin.json`'s own "Provides" listing, which shows
-  only the one `mcpServers` entry and four prompt-only commands.
+- **Adopted (docs only): skills from MCP servers shown as `server:skill` in
+  the `/` menu (2.1.332), and a new `PreSkillShellCommand` hook event.** The
+  hosted service now serves a skill over its existing MCP endpoint, so this
+  plugin's `production-master` server is a source Claude Code lists skills
+  from; it appears as
+  `plugin_production-master_production-master:<skill>` — see
+  [Skills served by the hosted service](#skills-served-by-the-hosted-service-mcp-skills-extension).
+  The plugin still ships no skill files and no hooks — [constraint
+  #4](../../.claude/rules/constraints.md) and the `LOCAL_CODE_HOOK` guard in
+  [`check-plugin-folder.mjs`](../../scripts/check-plugin-folder.mjs) — so
+  `PreSkillShellCommand` has nothing to act on here, and `plugin.json` is
+  unchanged. `claude plugin validate plugin/.claude-plugin/plugin.json`'s
+  "Provides" listing still shows only the one `mcpServers` entry and four
+  prompt-only commands, because served skills are not part of the manifest.
 - **Reviewed, not applicable: fixes scoped to local, stdio, WebSocket, or
   SSE MCP servers (2.1.328–2.1.332), and to Claude Code's own `claude mcp
   login`/OAuth device-code MCP sign-in (2.1.329–2.1.330).** This plugin's

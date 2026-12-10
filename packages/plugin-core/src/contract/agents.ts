@@ -12,11 +12,8 @@
  * waiting on the npm publish of the service SDK.
  *
  * TODO(#sdk): swap for @production-master/client-sdk when published. The shapes
- * below are copied verbatim from the service contract:
- *   - production-master-service/packages/skills/src/index.ts
- *     (`CanonicalAgentRole`, `AGENT_ROLE_ALIASES`, `ROLE_SKILLS`)
- *   - production-master-service/packages/shared-types/src/events.v2.ts
- *     (the per-role event payload schemas)
+ * below are copied verbatim from the hosted service's event contract: the
+ * canonical role IDs and their aliases, and the per-role event payload schemas.
  *
  * This file declares NO runtime import of any LLM/provider SDK — it is pure
  * type + lookup-table data, consistent with the thin-client guard.

@@ -4,7 +4,7 @@ The editor and agent platforms this client is validated against.
 
 | Platform | Validated against | Latest known |
 |---|---|---|
-| Claude Code | pending | 2.1.332 |
+| Claude Code | pending | 2.1.345 |
 | Cursor | pending | 3.11 (+ changelog 2026-11-06) |
 | Codex | pending | 0.169.1 |
 | OpenCode | pending | pending |
@@ -160,6 +160,54 @@ stdio server intentionally continues to advertise its older supported MCP
 protocol; changing only the protocol string would be unsafe. A future SDK-backed
 upgrade should adopt the newer protocol when paginated discovery, multi-round
 requests, and non-blocking startup can be implemented and tested together.
+
+**Claude Code notes (2.1.332 → 2.1.345).** `.claude-code-version` advances to
+**2.1.345**, covering 2.1.333 through 2.1.345. Registration, sandboxing
+configuration shape, and command-argument handling are unchanged.
+
+- **Adopted (docs only): invalid managed `sandbox` settings are no longer
+  ignored (2.1.345).** A managed `sandbox` setting holding an invalid value
+  can now restrict commands or stop Claude Code from starting. This plugin
+  ships no sandbox settings, so nothing here changes; the symptom is
+  noted in
+  [`docs/user/troubleshooting.md`](../../docs/user/troubleshooting.md) for
+  organizations that manage Claude Code settings.
+- **Reviewed, not applicable: validation of `bin/` files in plugins (2.1.336).**
+  `claude plugin validate` warns on files in a plugin's `bin/` directory and
+  `--strict` fails on them. The plugin directory
+  ([`plugin/`](../../plugin)) has no `bin/` directory. `claude plugin
+  validate --strict plugin` and `claude plugin validate --strict .` both
+  pass on the installed CLI (2.1.346, one patch release past the pin).
+- **Reviewed, not applicable: frontmatter limits and skill frontmatter
+  (2.1.337, 2.1.340).** Skill, command and agent frontmatter over 64 KB no
+  longer loads, and skills accept `background: false`. The plugin's four
+  commands are small prompt-only files and it ships no skill files.
+- **Reviewed, not applicable: hook changes (2.1.335, 2.1.345).** The new
+  `Interrupt` hook event, auto mode ignoring approvals from hooks defined in
+  skills, commands and agents, and `model` / `context_window` fields in
+  tool, permission and Stop hook input all concern hooks. The plugin defines
+  no hooks, and `check-plugin-folder.mjs` rejects any that run local code.
+- **Reviewed, not applicable: headless and permission behavior (2.1.337,
+  2.1.340, 2.1.345).** `claude -p` exits 1 with `is_error: true` when auto
+  mode cannot check an action, `acceptEdits` asks before every `mv`, and
+  sandboxed Bash is checked like any other command in auto mode. The plugin's
+  commands run no Bash, and this repo's own CI workflow
+  (`.github/workflows/claude.yml`) uses `claude-code-action`, which does not
+  rely on any of these.
+- **Reviewed, benefits automatically / no action: plugin and MCP fixes
+  (2.1.341, 2.1.345).** Plugins are no longer uninstalled after a
+  marketplace rename when the marketplace cannot be read; `claude plugin
+  install` for official plugins works on a never-opened machine;
+  background-hook failures are shown; remote MCP servers no longer force a
+  repeat sign-in when several sessions use them at once; and sandboxed
+  commands no longer read saved SSH and cloud logins by default. Upgrading
+  Claude Code is the only action.
+- **Reviewed, optional: `/plugin install <git address>` (2.1.337).** An
+  additional way to install a plugin from a git address. The documented
+  install path (adding this repo as a marketplace) is unchanged.
+- **Version-check note:** this run's installed `claude` CLI reports
+  `2.1.346 (Claude Code)`, one patch release newer than the pin; the pin
+  follows the newest release reviewed, 2.1.345.
 
 **Claude Code notes (2.1.327 → 2.1.332).** `.claude-code-version` advances to
 **2.1.332**, covering 2.1.328 through 2.1.332. Registration, sandboxing

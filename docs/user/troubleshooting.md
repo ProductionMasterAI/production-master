@@ -97,6 +97,12 @@ blocked. The hard, no-prompt failure described above only happens under
 service still silently fails, look at the approval prompt rather than
 assuming the host needs allowlisting.
 
+**Claude Code won't start, or commands are restricted, after an update.** As of
+Claude Code 2.1.345, a managed `sandbox` setting with an invalid value is no
+longer ignored: it can restrict commands or stop Claude Code from starting.
+This plugin sets no sandbox values. If you manage Claude Code settings for
+your organization, correct the `sandbox` entry rather than removing the plugin.
+
 Related notes for recent Claude Code versions:
 
 - **TLS errors on large sandboxed uploads are fixed in 2.1.221.** If attaching a

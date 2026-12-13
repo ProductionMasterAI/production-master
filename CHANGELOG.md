@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- **Cursor 3.11 (+2026-12-07 / desktop 3.34.14):** desktop CLI **3.33.23 → 3.34.14** (download API 2026-12-13); `changelog_date` **2026-11-06 → 2026-12-07**; `cli_changelog_date` **2026-11-19 → 2026-12-05**. Feature pin **3.11**. Document **Multiplayer Agents** (team service accounts; no personal secrets/skills on shared surfaces; Team Followups). No adapter / MCP registration change. Cursor-only.
 ### Fixed
 
 - **Docs name the console's real token page: Settings, then API Tokens.** The Claude Code token instructions (README, quick start, troubleshooting, `plugin/README.md`, `/production-master:setup` and the plugin's install prompt in `plugin.json`) sent users to "Settings, then Access tokens", but the console's Settings tab is labelled "API Tokens" (and its user menu says "API tokens"). Wording only; no behaviour change.

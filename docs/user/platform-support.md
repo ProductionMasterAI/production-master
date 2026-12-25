@@ -5,13 +5,13 @@ The editor and agent platforms this client is validated against.
 | Platform | Validated against | Latest known |
 |---|---|---|
 | Claude Code | pending | 2.1.345 |
-| Cursor | pending | 3.11 (+ changelog 2026-11-06) |
+| Cursor | pending | 3.11 (+ changelog 2026-12-07) |
 | Codex | pending | 0.169.1 |
 | OpenCode | pending | pending |
 
 All four adapter packages now ship a runnable `dist/cli.js`, so each client is
 usable today. The Codex release this repo targets is **0.169.1** and the Cursor
-release is **3.11** (changelog covered through 2026-11-06; desktop CLI observed at **3.33.23**): for each, the
+release is **3.11** (changelog covered through 2026-12-07; desktop CLI observed at **3.34.14**): for each, the
 compatibility delta was reviewed against the existing adapter and its registration
 shape (`.codex/config.toml` for Codex, `.cursor/mcp.json` for Cursor), and nothing
 in either requires a client change. That is a documentation review, not a host
@@ -2277,3 +2277,8 @@ Codex 0.167.0 (2026-11-06) adds `codex agents --no-daemon`, backend switching in
 Codex 0.169.0 (2026-11-10) is a patch release with no separately enumerated feature or migration notes in the official GitHub release entry. This adapter's local stdio MCP registration remains unchanged. The 0.169.0 pin is reviewed against the upstream release; direct CLI validation is still pending.
 
 **Codex 0.169.1 (2026-11-17).** Official release notes list no verified feature or breaking-change highlights. The thin-client MCP registration is unchanged; this is a changelog review only, not host validation.
+
+
+### Cursor Multiplayer Agents (2026-12-07)
+
+Shared-surface Cloud Agents run as team service accounts and no longer load personal secrets/skills. Prefer team MCP / environment secrets when operating this thin client from Slack, Teams, or GitHub `@cursor` threads. Enable Team Followups for multiplayer steering. No adapter registration change.

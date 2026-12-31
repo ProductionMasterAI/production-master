@@ -4,7 +4,7 @@ The editor and agent platforms this client is validated against.
 
 | Platform | Validated against | Latest known |
 |---|---|---|
-| Claude Code | pending | 2.1.345 |
+| Claude Code | pending | 2.1.358 |
 | Cursor | pending | 3.11 (+ changelog 2026-11-06) |
 | Codex | pending | 0.169.1 |
 | OpenCode | pending | pending |
@@ -160,6 +160,28 @@ stdio server intentionally continues to advertise its older supported MCP
 protocol; changing only the protocol string would be unsafe. A future SDK-backed
 upgrade should adopt the newer protocol when paginated discovery, multi-round
 requests, and non-blocking startup can be implemented and tested together.
+
+**Claude Code notes (2.1.345 → 2.1.358).** `.claude-code-version` advances to
+**2.1.358**, covering 2.1.346 through 2.1.358 (2.1.350, 2.1.351 and
+2.1.355–2.1.357 list only reliability fixes; 2.1.358 changes only how auto mode
+checks `rm` in Git Bash on Windows). No manifest, settings or command change.
+
+- **Reviewed, not applicable: stricter `claude plugin validate` (2.1.349,
+  2.1.353).** It now reports marketplace entries whose `hooks` is a path or
+  array, and `--strict` fails on `commands`, `outputStyles` or `workflows` files
+  that never load. This repo's manifests set none of those fields. `claude plugin
+  validate --strict plugin` and `claude plugin validate --strict .` both pass on
+  the installed 2.1.358 CLI.
+- **Reviewed, not applicable: command arguments (2.1.347).** `$N` in a command is
+  now a single digit. The plugin's commands use only `$ARGUMENTS`.
+- **Reviewed, not applicable: hooks and models (2.1.348, 2.1.352–2.1.354).** The
+  `attachments` field, `mcp_tool` hook changes and the Opus and Sonnet 5.6
+  defaults do not reach this plugin, which defines no hooks and sets no `model:`.
+- **Reviewed, benefits automatically: remote MCP servers (2.1.348, 2.1.349,
+  2.1.353).** Claude Code keeps an HTTP server's tools after a short network
+  loss, reconnects after a server restart, and no longer fails a tool call when
+  only the notification stream dropped. This plugin's one server is HTTP, so
+  upgrading Claude Code is the only action.
 
 **Claude Code notes (2.1.332 → 2.1.345).** `.claude-code-version` advances to
 **2.1.345**, covering 2.1.333 through 2.1.345. Registration, sandboxing
